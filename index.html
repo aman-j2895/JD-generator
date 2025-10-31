@@ -44,7 +44,7 @@
 </head>
 <body class="text-gray-800">
 
-    <div class="container mx-auto px-4 py-8 md:py-12">
+    <!-- <div class="container mx-auto px-4 py-8 md:py-12">
         <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-xl">
             
             <div class="text-center mb-10">
@@ -125,7 +125,7 @@
             </div>
              <div id="message-box" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg hidden transition-opacity duration-300"></div>
         </div>
-    </div>
+    </div> -->
 
     <script type="module">
         // --- DATA SOURCES ---
@@ -443,3 +443,583 @@ Investors: A total of $270 million USD has been raised as yet. Most recently Ser
     </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Description Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Lighter gray background */
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: #ff5959; /* Whatfix Orange */
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #jd-output-editor, #boolean-output {
+            min-height: 450px;
+            resize: vertical;
+            background-color: #ffffff;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+        }
+        #boolean-output {
+            min-height: 100px;
+            font-family: monospace;
+        }
+        #questions-output {
+            background-color: #ffffff;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+        }
+        fieldset {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        legend {
+            padding: 0 0.5rem;
+            font-weight: 600;
+            color: #0a0339; /* Whatfix Dark Blue */
+        }
+        .secondary-btn {
+            background-color: #f0f4f9;
+            color: #0a0339;
+            font-weight: 600;
+        }
+        .secondary-btn:hover {
+            background-color: #e0e7ff;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-xl">
+            
+            <div class="text-center mb-10">
+                <h1 class="text-3xl md:text-4xl font-bold text-[#0a0339]">Job Description Generator</h1>
+                <p class="text-gray-600 mt-2">Create standardized and compelling job descriptions with ease.</p>
+            </div>
+
+            <form id="jd-form">
+                <fieldset>
+                    <legend>Role Details</legend>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mt-4">
+                        <div>
+                            <label for="business-unit" class="block text-sm font-medium text-gray-700 mb-1">Business Unit</label>
+                            <select id="business-unit" name="business-unit" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]" required>
+                                <option value="Engineering">Engineering</option>
+                                <option value="GTM">GTM</option>
+                                <option value="Revops">RevOps</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="role-type" class="block text-sm font-medium text-gray-700 mb-1">Role Type</label>
+                            <select id="role-type" name="role-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]" required>
+                                <option value="Frontend Developer">Frontend Developer</option>
+                                <option value="Backend Developer">Backend Developer</option>
+                                <option value="Full-Stack Developer">Full-Stack Developer</option>
+                                <option value="DevOps Engineer">DevOps Engineer</option>
+                                <option value="SRE">SRE</option>
+                                <option value="QA Engineer">QA Engineer</option>
+                                <option value="Data Scientist">Data Scientist</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="level" class="block text-sm font-medium text-gray-700 mb-1">Level</label>
+                            <select id="level" name="level" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]" required>
+                                <option value="" disabled selected>-- Choose a level --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="job-title" class="block text-sm font-medium text-gray-700 mb-1">Job Title</label>
+                            <input type="text" id="job-title" name="job-title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959] bg-gray-100" placeholder="Auto-generated" readonly>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Team & Skills</legend>
+                    <div class="grid grid-cols-1 gap-y-4 mt-4">
+                        <div>
+                            <label for="tribe" class="block text-sm font-medium text-gray-700 mb-1">Tribe / Team</label>
+                            <select id="tribe" name="tribe" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]" required></select>
+                        </div>
+                        <div>
+                            <label for="skills" class="block text-sm font-medium text-gray-700 mb-1">Primary Skills / Tech Stack</label>
+                            <input type="text" id="skills" name="skills" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]" placeholder="e.g., React, TypeScript, Node.js" required>
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <div class="text-center mt-6">
+                    <button type="submit" id="generate-btn" class="w-full md:w-auto bg-[#ff5959] text-white font-semibold py-3 px-8 rounded-lg hover:bg-[#e04f4f] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff5959] transition-all duration-200 inline-flex items-center justify-center">
+                        <span>Generate / Refresh JD</span>
+                    </button>
+                </div>
+            </form>
+
+            <div id="output-container" class="mt-12 hidden">
+                <div class="border-t border-gray-200 pt-8">
+                    <p class="text-2xl font-bold text-[#0a0339] mb-4">Edit & Finalize Job Description</p>
+                    <textarea id="jd-output-editor" class="w-full p-4 border border-gray-200 rounded-lg whitespace-pre-wrap text-sm leading-relaxed focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]"></textarea>
+                </div>
+
+                <div class="border-t border-gray-200 pt-6 mt-6 flex flex-col md:flex-row gap-4">
+                     <button id="create-doc-btn" class="w-full bg-[#ff5959] text-white font-semibold py-3 px-6 rounded-lg hover:bg-[#e04f4f] transition-all duration-200 inline-flex items-center justify-center">
+                        Finalize & Export to Google Doc
+                    </button>
+                    <button id="copy-btn" class="w-full md:w-auto border border-[#ff5959] text-[#ff5959] font-semibold py-3 px-6 rounded-lg hover:bg-[#ff5959] hover:text-white transition-all duration-200">Copy JD Text</button>
+                </div>
+
+                <fieldset class="mt-8">
+                    <legend>Recruiter Tools</legend>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <button type="button" id="generate-boolean-btn" class="w-full secondary-btn py-3 px-6 rounded-lg transition-all duration-200 inline-flex items-center justify-center">
+                            <span>Generate LinkedIn Boolean</span>
+                        </button>
+                         <button type="button" id="generate-questions-btn" class="w-full secondary-btn py-3 px-6 rounded-lg transition-all duration-200 inline-flex items-center justify-center">
+                            <span>Suggest Screening Questions</span>
+                        </button>
+                    </div>
+
+                    <div id="boolean-output-container" class="mt-6 hidden">
+                        <label for="boolean-output" class="block text-sm font-medium text-gray-700 mb-1">LinkedIn Boolean String</label>
+                        <textarea id="boolean-output" class="w-full p-4 border border-gray-200 rounded-lg whitespace-pre-wrap text-sm leading-relaxed focus:ring-2 focus:ring-[#ff5959] focus:border-[#ff5959]"></textarea>
+                    </div>
+
+                    <div id="questions-output-container" class="mt-6 hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Recruiter Screening Questions</label>
+                        <div id="questions-output" class="w-full p-4 border border-gray-200 rounded-lg whitespace-pre-wrap text-sm leading-relaxed"></div>
+                    </div>
+
+                </fieldset>
+            </div>
+             <div id="message-box" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg hidden transition-opacity duration-300"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- DATA SOURCES ---
+        const dataByBU = {
+            "Engineering": {
+                COMPANY_BOILERPLATE: {
+                    header: `
+**Who are we?**
+Whatfix is a leading global B2B SaaS provider and the largest pure-play digital adoption platform (DAP). Whatfix empowers organizations to maximize the ROI of their digital investments by tailoring it for the needs of each unique user.
+Spearheading the category with serial innovation and unmatched customer-centricity, Whatfix is the only DAP innovating beyond the category. Their product suite offers three powerful tools: Digital adoption to help users right within any software, no-code Product Analytics to uncover and resolve adoption gaps, and Mirror for application simulation, driving safe, hands-on learning in software replicas.
+The company has seven offices across the US, India, UK, Germany, Singapore, and Australia and a presence across 40+ countries.
+Customers : 700+ enterprise customers, including 80+ Fortune 500 companies such as Shell, Schneider Electric, and UPS Supply Chain Solutions.
+Investors: A total of ~$270 million USD has been raised as yet. Most recently Series E round of $125 Million USD led by Warburg Pincus, with participation from existing investor SoftBank Vision Fund 2. Other investors include Cisco Investments, Eight Roads Ventures (A division of Fidelity Investments), Dragoneer, Peak XV Partners, and Stellaris Venture Partners.
+Whatfix’s AI journey has been an exciting one - This story is deeply tied to the story of how technology itself has evolved.
+It began with the software era , when enterprise applications first digitized core processes across industries — a $650B opportunity. Then came the cloud and mobile era , a $2.7T wave of transformation that moved businesses from on-prem to SaaS and unlocked anytime, anywhere access. It was in this phase that Whatfix was born — helping enterprises accelerate digital adoption by making software easier to use, easier to learn, and easier to extract value from.
+Now we stand at the dawn of the AI era . Unlike past waves, this is not just another technology shift — it is foundational. AI is changing how work gets done, how decisions are made, and what skills are needed. The opportunity has expanded to more than $15 trillion , but it’s not just a software story anymore — it’s a labor story . Roles, workflows, and human-machine interactions are being rewritten in real time. And while AI promises speed and automation, it also introduces fragmentation, complexity, and a new kind of user friction.
+This is where Whatfix plays a pivotal role. For over a decade, our DNA has been about empowering people to succeed with technology — not replacing them, but enabling them to thrive within it. We call this philosophy Userization : the belief that technology must adapt to the user, not the other way around. At the heart of this is ScreenSense , our proprietary AI engine, which continuously interprets both the context of what users are doing and the intent behind their actions. By combining these signals, Whatfix delivers real-time guidance, nudges, knowledge, and automation directly in the flow of work.
+This intelligence powers our entire product suite. Digital Adoption helps users get productive faster. Product Analytics uncovers friction and closes adoption gaps. Mirror allows employees to train in safe, simulated environments. On top of these, our embedded AI Agents supercharge creation, insights, and user guidance.
+Our upcoming AI-first products are already creating a buzz in the market. Seek is an AI-native assistant that powers multiple enterprise use cases. Alongside Salesforce automation with “Seek for Salesforce Agent”, Seek also includes a conversational AI search tool that helps users find information faster in the flow of work. Together, these products reflect Whatfix’s commitment to building enterprise-ready AI teammates that maximize productivity and ROI. It gives users a unified, intelligent way to find answers across systems, apps, and knowledge silos and helps anyone looking to deliver fast and contextual answers.
+Our Mirror 2.0 helps teams practice real-world conversations using dynamic, AI-powered personas — whether it's sales, support, or compliance training. It is the world’s only System plus Role simulation with complete assessment to lead Gen AI simulation category.
+The innovation that has gone into building these products has gained us 10 patents granted by the US patent office and we are already on our way to get a grant of 20 more patents with 2 specifically for the AI work we have done.
+What sets Whatfix apart is our ability to combine breadth and depth . Unlike point solutions that either stay confined to one ecosystem or solve only for onboarding, Whatfix works across web, mobile, desktop, OS, and AI-driven apps — and supports the entire transformation lifecycle from planning to training to continuous improvement.
+The velocity of transformation has collapsed. What once took years now happens in quarters. Enterprises can’t afford to rely on outdated change management models and multi-year roadmaps. They need to adapt at the pace of AI. And that is the story of Whatfix: bridging the gap between exponential technological change and human enablement, ensuring that AI becomes not just embedded, but usable, trusted, and outcome-driven for every employee, across every system, in every workflow .
+Whatfix’s leadership is consistently recognized across top industry analysts and business rankings:
+• Only DAP to be recognized as a “Leader” across various DAP reports for the past 5+ years by leading analyst firms like Gartner, Forrester, IDC, and Everest Group.
+• With over 45% YoY sustainable annual recurring revenue (ARR) growth, Whatfix is among the “Top 50 Indian Software Companies” as per G2 Best Software Awards.
+• Named a Gartner Customers’ Choice for DAP for the second year in a row (2024 and 2025)—the only vendor in the market to earn this distinction consecutively.
+• We also boast a star rating of 4.6 on G2 Crowd, 4.5 on Gartner Peer Insights, and a super-high CSAT of 99.8%
+• Stevie Award winner in the category (Bronze): Customer Service Department of the Year – Computer Software - 100 or More Employees.
+• Won the 2025 AI Breakthrough Award in the Overall AI-based Analytics Solution of the Year category
+• Winner of the ISG Paragon Innovation Award in partnership with Sophos (customer) for the EMEA region and finalist in the Transformation Award category.
+• RemoteTech Breakthrough Awards winner for “Software Asset Management Solution of the Year”
+
+These recognitions are matched by business performance:
+• Highest-Ranking DAP on 2023 Deloitte Technology Fast 500™ North America for Fourth Consecutive Year
+• Listed on the Financial Times & Statista's High-Growth Companies Asia-Pacific 2025 list.
+• Won the Silver for Stevie's Employer of the Year 2023 – Computer Software category and also recognized as Great Place to Work 2022-2023
+• Only DAP to be among the top 35% companies worldwide in sustainability excellence with EcoVadis Bronze Medal
+Be one of the key Leaders in this awesome journey of building a billion-dollar company!
+`,
+                    footer: `
+**Note:**
+• We strive to live and breathe our Cultural Principles and encourage employees to demonstrate some of these core values - Customer First; Empathy; Transparency; Fail Fast and scale Fast; No Hierarchies for Communication; Deep Dive and innovate; Trust, Do it as you own it;
+• We are an equal opportunity employer and value diverse people because of and not in spite of the differences. We do not discriminate on the basis of race, religion, color, national origin, ethnicity, gender, sexual orientation, age, marital status, veteran status, or disability status
+• At Whatfix, we deeply value collaboration, innovation, and human connection. We believe that being together in the office five days a week fosters open communication, strengthens our sense of community, and accelerates innovation—ultimately helping us achieve our goals more effectively. At the same time, we recognize the importance of flexibility in balancing personal and professional priorities. To support this, we offer the option to work from home up to two days per month.
+• In any situation that requires additional flexibility, we’re open to considering exceptions on a case-by-case basis to ensure you’re supported in managing both work and life seamlessly.
+`
+                },
+                ABOUT_THE_TRIBE: {
+                    "Product Analytics (PA)": "The Product Analytics tribe is the data engine behind Whatfix. We capture every important user interaction across our products, process it at scale, and deliver real-time, actionable insights to our customers. From building no-code tracking frameworks to creating powerful visual dashboards, PA powers everything from product adoption metrics to enterprise-grade analytics. We work across the entire data lifecycle including instrumentation, pipelines, storage, and visualization with a relentless focus on accuracy, performance, and usability. If you love working on large-scale event capture, data pipelines, and turning raw data into stories that drive decisions, this is where you’ll thrive.",
+                    "Digital Adoption Platform (DAP)": "The DAP tribe builds Whatfix’s flagship product, the platform that lets enterprises create, deliver, and track interactive in-app guidance without writing code. We empower non-technical users to design walkthroughs, tooltips, and self-help experiences that run seamlessly across web, desktop, and mobile. Our teams cover the full journey from authoring environments (Studio) to in-app rendering engines (Guidance), content aggregation and integration (Hub), and cross-platform or mobile SDKs. We solve challenges in performance, usability, and integration so our guidance works in any environment at enterprise scale.",
+                    "Platform": "The Platform tribe is Whatfix’s foundation layer, keeping everything stable, fast, and secure so product teams can innovate at speed. We design and run the systems that deliver experiences instantly to millions of users, provide developer SDKs and APIs, and maintain core services like authentication, tenant management, and observability. Our work spans high-performance rendering engines, distributed workflow orchestration, large-scale monitoring, and embedded SDKs that power seamless customer integrations. If you enjoy building for scale, resilience, and developer productivity, you will feel right at home here."
+                },
+                LEVELING_DOCUMENT: {
+                    "E3": ["Debugs and fixes issues in development, test, and production.", "Participates in task breakup from stories/features & ensures that every task is not more than 5 days.", "Completes every task with written design, automation testing, and production monitoring.", "Participates in code reviews, has good knowledge of platform capabilities, and uses generative AI in daily work.", "Independently handles success issues while ensuring adherence to SLAs and automation for every issue fixed.", "Demonstrates completed tasks/features every sprint to the entire team."],
+                    "E4": ["Develops, tests, ships, and maintains features independently.", "Owns task breakup from stories/features, ensuring each task is completable within 5 days.", "Improves the development experience by enhancing tools, test coverage, and/or code structure.", "Is responsible for the entire lifecycle of their feature: design, development, test, production, and support.", "Performs code reviews that are recognized by their team as helpful.", "Aligns on design & code with other teams when working on their codebase."],
+                    "E5": ["Independently responsible for the entire lifecycle of sizable features (typically 2+ developers).", "Improves code structure and architecture for testability and maintainability.", "Splits features into tasks and works with other developers to completion.", "Reduces success issues in their area of ownership and decreases time to debug.", "Prioritizes and values unowned or undesirable work that enables the team to move faster.", "Assists and teaches other engineers and participates in the hiring process."],
+                    "E6": ["Leads or significantly contributes to medium-to-large, multi-person feature releases that often cross team boundaries.", "Is a clear expert in one or more technical areas and is recognized for high-quality, impactful contributions.", "Splits large features into tasks and works with multiple developers to get the feature complete.", "Demonstrates ability to succeed in complex situations involving scale, uncertainty, and changing priorities.", "Builds relationships with stakeholders, contributes to strategic direction, and mentors multiple engineers."],
+                    "EL3": ["Owns all engineering for a product area, managing a team of ~7 reports.", "Acts as the driving force for the team, communicating strategy, and empowering end-to-end ownership.", "Is hands-on, making technical decisions and picking up development tasks every sprint.", "Is accountable for code quality, design, performance, and scalability of the product area.", "Manages team performance, coaching, career development, and hiring.", "Collaborates with stakeholders to execute the team's roadmap and presents architectural choices to the ARB."],
+                    "EL4": ["Builds and drives a highly proficient technical team capable of handling complex problems.", "Improves system quality, reduces technical debt, and controls non-functional aspects.", "Proactively stays on top of customer concerns and contributes meaningfully to roadmap discussions.", "Drives the application of generative AI in owned product areas and prioritizes automation to improve team velocity.", "Grooms sales engineers, solution engineers, and technical support teams to effectively use the product area."],
+                    "EL5": ["Manages one or more product lines or platforms that directly impact the company’s success (revenue, retention, etc.).", "Is responsible for budgeting for the product/platform.", "Sets priorities for the product/platform by collaborating across the organization and having a great pulse on customers.", "Ensures teams are structured for clarity with no overlaps and has a pulse on the team on the ground.", "Proactively identifies skill gaps, drives hiring, and ensures high retention.", "Builds trust with customer-facing teams and ensures their voice is heard."],
+                    "ED3": ["Owns and grows strategic or complex intellectual property that is a major market differentiator.", "Sets the technology vision for the intellectual property and new products.", "Hands-on solves the most complex technology problems that have a large impact on the company.", "Is recognized as a deep technical expert by peers and the industry.", "Defines IP strategy, influences senior leaders on engineering strategy, and collaborates across disciplines to resolve technical debates.", "Is publicly known for expertise and mentors other senior engineers and managers."]
+                },
+                JD_REQUIREMENT_SAMPLES: {
+                    "Frontend Developer": {
+                        "E4": `4–7 years of professional experience in frontend development, preferably in product-led internet companies or startups. Strong expertise in HTML, CSS, JavaScript, and modern frontend tooling. Hands-on experience with the React ecosystem including React Router, Styled Components, SSR, Context API, and Hooks. Proficiency with state management tools like Redux or MobX. Good understanding of cross-browser compatibility issues and practical solutions. Experience building scalable web applications using Java and Spring, or familiarity with microservices architecture is a strong plus. Ability to independently own and deliver frontend features end to end — from design to monitoring in production. Exposure to or active use of generative AI tools for code generation or optimization is preferred.`,
+                        "E5": `7 - 12 years of professional front-end development experience. Hands-on experience with Front end technologies - HTML, CSS, JavaScript. Experience with React Ecosystem (React Router, Styled-components, Server-side rendering, Context API, React Hooks) is strongly preferred. Experience with state management libraries such as Redux or MobX is a huge plus. Proficient understanding of cross-browser compatibility issues and ways to work around such issues. Experience in backend programming languages such as Java/Python/Node is strongly preferred.`,
+                        "E6": `9+ years of experience in engineering, with a strong understanding of the software development lifecycle (SDLC). Hands-on experience with HTML, CSS, Scss, TypeScript & JavaScript. (must have). Proficient in building user interfaces with React and its ecosystem (React Router, Server-side Rendering, Context API, React Hooks) (must have). Webpack build tool with module federation & Micro front-end architecture experience is a plus. Experience with Elasticsearch, Hadoop MR, Familiarity to Generative AI, Native Desktop applications is a plus. Web extension development experience (preferred).`
+                    },
+                    "Backend Developer": {
+                        "E4": `4–7 years of professional backend development experience, ideally in product-based internet companies or startups. Strong hands-on experience with Java, Spring Boot, and web services. Proven expertise with relational and/or NoSQL databases such as SQL, MongoDB, or Cassandra. Experience designing and developing scalable, distributed, and high-availability systems. Solid understanding of backend design principles and ability to apply them effectively. Strong debugging, problem-solving, and code optimization skills with a focus on performance.`,
+                        "E5": `6+ years of experience as full stack developer. Strong understanding of data structures, algorithms, and distributed systems. Experience in leading and mentoring teams of engineers. Must-Have: Strong Experience in Core Java, REST, Spring. Experience in Unit Testing and Automation. Experience in CI/CD, Jenkins. Experience with Storage systems - NoSQL (Cassandra/HBase/MongoDB). Analyze Functional & Non-Functional requirements with effort estimation and deployment strategies. Hands-on in Architecting and developing applications from scratch.`,
+                        "E6": `9+ years of experience in engineering, with a strong understanding of the software development lifecycle (SDLC). Strong experience in Core Java, REST. Expertise in Front End Technologies (HTML, CSS, JavaScript, ReactJS). Experience in building Web applications using frameworks like Spring Microservice architechture. Analyze Functional & Non-Functional requirements with effort estimation and deployment strategies. Hands-on in Architecting and developing large scale applications. Hands-on debugging skills. Design for performance, scalability, fault tolerance and high availability.`
+                    }
+                }
+            },
+            "GTM": {
+                // Placeholder for GTM data - to be added later
+                LEVELING_DOCUMENT: {},
+                ABOUT_THE_TRIBE: {},
+                JD_REQUIREMENT_SAMPLES: {}
+            },
+            "Revops": {
+                 // Placeholder for Revops data - to be added later
+                LEVELING_DOCUMENT: {},
+                ABOUT_THE_TRIBE: {},
+                JD_REQUIREMENT_SAMPLES: {}
+            }
+        };
+
+        // --- DOM ELEMENT REFERENCES ---
+        const jdForm = document.getElementById('jd-form');
+        const businessUnitSelect = document.getElementById('business-unit');
+        const levelSelect = document.getElementById('level');
+        const jobTitleInput = document.getElementById('job-title');
+        const tribeSelect = document.getElementById('tribe');
+        const generateBtn = document.getElementById('generate-btn');
+        const outputContainer = document.getElementById('output-container');
+        const jdOutputEditor = document.getElementById('jd-output-editor');
+        const copyBtn = document.getElementById('copy-btn');
+        const createDocBtn = document.getElementById('create-doc-btn');
+        const messageBox = document.getElementById('message-box');
+        
+        const generateBooleanBtn = document.getElementById('generate-boolean-btn');
+        const generateQuestionsBtn = document.getElementById('generate-questions-btn');
+        const booleanOutputContainer = document.getElementById('boolean-output-container');
+        const booleanOutput = document.getElementById('boolean-output');
+        const questionsOutputContainer = document.getElementById('questions-output-container');
+        const questionsOutput = document.getElementById('questions-output');
+
+
+        // --- INITIALIZATION ---
+        function initialize() {
+            populateFormBasedOnBU(businessUnitSelect.value);
+        }
+
+        function populateFormBasedOnBU(bu) {
+            const buData = dataByBU[bu] || { LEVELING_DOCUMENT: {}, ABOUT_THE_TRIBE: {} };
+            
+            // Clear existing options
+            levelSelect.innerHTML = '<option value="" disabled selected>-- Choose a level --</option>';
+            tribeSelect.innerHTML = '<option value="" disabled selected>-- Choose a tribe --</option>';
+            jobTitleInput.value = '';
+
+            const levels = Object.keys(buData.LEVELING_DOCUMENT);
+            if (levels.length > 0) {
+                levels.forEach(level => {
+                    const option = document.createElement('option');
+                    option.value = level;
+                    option.textContent = level;
+                    levelSelect.appendChild(option);
+                });
+            } else {
+                 const option = document.createElement('option');
+                 option.textContent = 'No levels available for this BU';
+                 option.disabled = true;
+                 levelSelect.appendChild(option);
+            }
+
+            const tribes = Object.keys(buData.ABOUT_THE_TRIBE);
+            if (tribes.length > 0) {
+                 tribes.forEach(tribe => {
+                    const option = document.createElement('option');
+                    option.value = tribe;
+                    option.textContent = tribe;
+                    tribeSelect.appendChild(option);
+                });
+            } else {
+                 const option = document.createElement('option');
+                 option.textContent = 'No tribes available for this BU';
+                 option.disabled = true;
+                 tribeSelect.appendChild(option);
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        businessUnitSelect.addEventListener('change', (e) => {
+            populateFormBasedOnBU(e.target.value);
+        });
+
+        levelSelect.addEventListener('change', (e) => {
+            const level = e.target.value;
+            const bu = businessUnitSelect.value;
+            if (!level || bu !== 'Engineering') { // Only auto-generate for Engineering for now
+                jobTitleInput.value = '';
+                return;
+            }
+
+            let roleTitle = '';
+            if (level.startsWith('EL')) {
+                roleTitle = 'Engineering Lead';
+            } else if (level.startsWith('ED')) {
+                roleTitle = 'Distinguished Engineer';
+            } else if (level.startsWith('E')) {
+                roleTitle = 'Software Engineer';
+            }
+            
+            jobTitleInput.value = `${roleTitle} - ${level}`;
+        });
+
+        jdForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setLoading(generateBtn, true);
+            
+            // Hide previous AI-generated content
+            booleanOutputContainer.classList.add('hidden');
+            questionsOutputContainer.classList.add('hidden');
+            booleanOutput.value = '';
+            questionsOutput.innerHTML = '';
+
+            try {
+                const formData = new FormData(jdForm);
+                const bu = formData.get('business-unit');
+                const buData = dataByBU[bu];
+
+                if (!buData || Object.keys(buData.LEVELING_DOCUMENT).length === 0) {
+                    throw new Error(`Data for the selected Business Unit (${bu}) is not yet available.`);
+                }
+
+                const jobTitle = formData.get('job-title');
+                const level = formData.get('level');
+                const roleType = formData.get('role-type');
+                const skills = formData.get('skills');
+                const tribe = formData.get('tribe');
+
+                const aboutTheTeam = buData.ABOUT_THE_TRIBE[tribe] || '';
+                const responsibilities = buData.LEVELING_DOCUMENT[level] || [];
+                const formattedResponsibilities = responsibilities.map(r => `• ${r}`).join('\n');
+                
+                const sample = buData.JD_REQUIREMENT_SAMPLES[roleType]?.[level] || null;
+                const qualifications = await fetchQualifications(roleType, skills, level, sample);
+
+                const finalJd = `${buData.COMPANY_BOILERPLATE.header.trim()}\n\n**Job Title: ${jobTitle}**\n\n---\n\n**About the Team**\n${aboutTheTeam}\n\n---\n\n**Key Responsibilities:**\n${formattedResponsibilities}\n\n---\n\n**Qualification Criteria:**\n${qualifications}\n\n---\n\n${buData.COMPANY_BOILERPLATE.footer.trim()}`;
+                
+                jdOutputEditor.value = finalJd.trim();
+                outputContainer.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error generating JD:", error);
+                let friendlyError = `An error occurred: ${error.message}.`;
+                if (error.message.includes("API key not valid")) {
+                    friendlyError += "\n\nThis is likely because the tool is being run outside of its intended environment. Please try running it using the 'Preview' button in the Canvas.";
+                } else {
+                    friendlyError += "\n\nPlease check the browser's developer console for more details and try again.";
+                }
+                jdOutputEditor.value = friendlyError;
+                outputContainer.classList.remove('hidden');
+            } finally {
+                setLoading(generateBtn, false);
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            copyToClipboard(jdOutputEditor.value, "JD text copied to clipboard!");
+        });
+
+        createDocBtn.addEventListener('click', () => {
+            const jdText = jdOutputEditor.value;
+            copyToClipboard(jdText, "JD copied! Opening Google Docs...");
+            window.open('https://docs.new', '_blank');
+            showToast("Paste the JD into the new Google Doc.", false, 5000);
+        });
+        
+        generateBooleanBtn.addEventListener('click', async () => {
+            setLoading(generateBooleanBtn, true);
+            booleanOutput.value = '';
+            try {
+                const jdText = jdOutputEditor.value;
+                if (!jdText) {
+                    throw new Error("Please generate a JD first.");
+                }
+                const skills = document.getElementById('skills').value;
+                const jobTitle = document.getElementById('job-title').value;
+                
+                const result = await fetchBooleanString(jobTitle, skills, jdText);
+                booleanOutput.value = result;
+                booleanOutputContainer.classList.remove('hidden');
+            } catch (error) {
+                console.error("Error generating boolean:", error);
+                booleanOutput.value = `Error: ${error.message}`;
+                booleanOutputContainer.classList.remove('hidden');
+            } finally {
+                setLoading(generateBooleanBtn, false);
+            }
+        });
+
+        generateQuestionsBtn.addEventListener('click', async () => {
+            setLoading(generateQuestionsBtn, true);
+            questionsOutput.innerHTML = '';
+            try {
+                const jdText = jdOutputEditor.value;
+                if (!jdText) {
+                    throw new Error("Please generate a JD first.");
+                }
+
+                const result = await fetchScreeningQuestions(jdText);
+                questionsOutput.innerHTML = result.replace(/\n/g, '<br>'); // Format with line breaks
+                questionsOutputContainer.classList.remove('hidden');
+            } catch (error) {
+                console.error("Error generating questions:", error);
+                questionsOutput.textContent = `Error: ${error.message}`;
+                questionsOutputContainer.classList.remove('hidden');
+            } finally {
+                setLoading(generateQuestionsBtn, false);
+            }
+        });
+
+        // --- HELPER FUNCTIONS ---
+        function setLoading(button, isLoading) {
+            if (isLoading) {
+                if (!button.dataset.original) {
+                    button.dataset.original = button.innerHTML;
+                }
+                button.disabled = true;
+                button.innerHTML = `<div class="spinner mx-auto"></div>`;
+            } else {
+                if (button.dataset.original) {
+                    button.disabled = false;
+                    button.innerHTML = button.dataset.original;
+                }
+            }
+        }
+        
+        function showToast(message, isError = false, duration = 3000) {
+            messageBox.textContent = message;
+            messageBox.className = `fixed top-5 right-5 text-white py-2 px-4 rounded-lg shadow-lg transition-opacity duration-300 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, duration);
+        }
+
+        function copyToClipboard(text, message) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(message);
+            } catch (err) {
+                showToast("Failed to copy.", true);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        async function makeApiCall(prompt) {
+            const apiKey = "AIzaSyBPFAP41424XGvzW6ZM7qIbuBcko0wAif8"; // This is handled by the environment.
+            
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorBody = await response.text();
+                throw new Error(`API request failed with status ${response.status}: ${errorBody}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts.length > 0) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                console.warn("API response was empty or malformed:", result);
+                throw new Error("Unexpected API response structure.");
+            }
+        }
+
+        async function fetchQualifications(roleType, skills, level, sample) {
+            const prompt = `You are an elite technical recruiter for Whatfix, a top-tier B2B SaaS company. Your task is to write a **sharp, brief, and compelling** "Qualification Criteria" section for a job description. This must attract the absolute best talent.
+
+**DO NOT** just list responsibilities. Instead, **synthesize** the ideal candidate profile. Your tone should be aspirational and focus on impact.
+
+**Role Details:**
+* **Role:** ${roleType}
+* **Level:** ${level}
+* **Key Technologies:** ${skills}
+
+**Instructions:**
+1.  **Synthesize, Don't Copy:** Use the provided sample requirements below ONLY as inspiration. Combine these ideas with your broad knowledge of the tech industry and what makes a candidate truly exceptional for a role like this at a company like Whatfix.
+2.  **Focus on Impact:** Frame qualifications around what the candidate will *achieve* or *drive*. Use strong action verbs (e.g., Architect, Pioneer, Master, Drive, Own).
+3.  **Be Crisp and Brief:** Generate a bulleted list of 5-7 points. Each point should be a concise, powerful statement.
+4.  **Output Format:** Provide only the bulleted list, using '•' for each point. Do not include a "Qualification Criteria" heading.
+
+**Inspiration Sample (Use for ideas, do not copy verbatim):**
+"${sample || 'No specific sample provided. Rely on your expert industry knowledge.'}"
+`;
+            return makeApiCall(prompt);
+        }
+
+        async function fetchBooleanString(jobTitle, skills, jdText) {
+            const prompt = `Act as an expert Talent Sourcer. Analyze the provided job title, key skills, and full job description.
+Your goal is to create a single, effective LinkedIn boolean string to find ideal candidates.
+The string should be crisp and focus on the most critical, non-negotiable skills and job titles.
+
+**Job Title:** ${jobTitle}
+**Key Skills:** ${skills}
+**Full JD:**
+${jdText}
+---
+Generate only the boolean string, starting with "(". Do not include any other text or explanation.`;
+            return makeApiCall(prompt);
+        }
+
+        async function fetchScreeningQuestions(jdText) {
+            const prompt = `Act as a senior recruiter at a top tech company. Based on the job description below, generate 5-6 simple screening questions for a recruiter's *first* call.
+
+**Crucial Rules:**
+1.  **Non-Technical:** The questions MUST be non-technical. Do not ask "What is a React hook?". Instead, ask "Tell me about your experience with React."
+2.  **Focus:** Target motivation, high-level experience, and role fit.
+3.  **Format:** Output a simple numbered list. Do not include any other text.
+
+**Job Description:**
+${jdText}
+---
+Generate the 5-6 non-technical screening questions now.`;
+            return makeApiCall(prompt);
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
+
